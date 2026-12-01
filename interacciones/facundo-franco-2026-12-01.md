@@ -33,3 +33,52 @@
 **Verificación:** no aplica (pedido rechazado por reglas de asistencia)
 
 ---
+
+<!-- student-interaction:sesion-2026-12-01-turno-2 sha256:abde03adf9495315d78ca4c8419f076d0850b0d53b56d9644c110f7b4d5ca07e -->
+## Turno 002 — 2026-12-01T17:31:24-03:00
+
+**Nivel de ayuda:** A3
+
+**Archivos involucrados:** solucion.wlk, interacciones/facundo-franco-2026-12-01.md
+
+**Mensaje del estudiante:**
+
+> Haria lo siguiente
+> class pedido {
+> puedeEntregarse():
+>   items.all(item=>{item.tieneStock()};
+>
+>
+> }
+
+**Respuesta del agente:**
+
+> Escribí en solucion.wlk la parte que definiste, adaptada a la sintaxis de Wollok (`method`, bloque `{ item => ... }` sin `;` ni `:`):
+>
+> ```wollok
+> class pedido {
+> 	method puedeEntregarse() = items.all({ item => item.tieneStock() })
+> }
+> ```
+>
+> Todavía quedó pendiente declarar el atributo `items` (todavía no compila hasta definirlo) y modelar qué es un ítem y cómo responde `tieneStock()`, además de las otras condiciones del enunciado.
+>
+> Para seguir: ¿cómo querés declarar e inicializar `items` en `pedido` (si va a poder cambiar o no, y con qué valor inicial o si se pasa al instanciar)?
+
+**Decisiones de diseño tomadas por el estudiante:**
+
+- Entidad: class pedido
+- Método: puedeEntregarse() evaluando items.all({ item => item.tieneStock() })
+- Mensajes esperados: tieneStock() en cada elemento de items
+
+**Código escrito:** sí
+
+```wollok
+class pedido {
+	method puedeEntregarse() = items.all({ item => item.tieneStock() })
+}
+```
+
+**Verificación:** no ejecutada (código parcial sin atributo items declarado)
+
+---

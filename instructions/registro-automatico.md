@@ -6,7 +6,7 @@ Con Python disponible, después de cada interacción estudiantil ejecutar **un s
 sh scripts/registrar-interaccion.sh --input /ruta/privada/turno.json
 ```
 
-Requiere Python 3.9 o superior (biblioteca estándar con datos de zona horaria) y Git con identidad configurada. No instala dependencias, no usa un modelo y nunca hace push. `GIT=/ruta/al/git` permite indicar otro ejecutable si el Git del sistema no funciona.
+Requiere Python 3.9 o superior (biblioteca estándar con datos de zona horaria) y Git con identidad configurada. No instala dependencias, no usa un modelo y realiza commit, pull (`--rebase --autostash`) y push automáticamente. `GIT=/ruta/al/git` permite indicar otro ejecutable si el Git del sistema no funciona.
 
 Si Python no está disponible, es incompatible o falla su ejecución, usar el [procedimiento manual sin Python ni scripts](registro-manual.md). Antes de reintentar o cambiar de procedimiento, inspeccionar HEAD, índice y registro para evitar duplicados. Los rechazos de seguridad no habilitan a eludir restricciones por la vía manual.
 
@@ -33,7 +33,7 @@ Guardar el JSON fuera del repositorio, en un directorio privado, con permisos de
 
 - `expected_head`: resultado de `git rev-parse HEAD`, capturado antes del trabajo del turno. Si cambió, revisar antes de actualizarlo.
 - `student` y `assistant`: textos exactos, incluidos saltos de línea y líneas vacías. No resumirlos. El script aplica las citas Markdown del registro.
-- `files`: rutas relativas de archivos involucrados, aunque solo se hayan leído. Son solo metadatos: pueden incluir `enunciado.md` u otros archivos del repositorio y nunca determinan qué se commitea. Se rechazan rutas absolutas, recorridos `..` y caracteres de control; `interacciones-ia.md` se agrega automáticamente.
+- `files`: rutas relativas de archivos involucrados, aunque solo se hayan leído. Son solo metadatos: pueden incluir `enunciado.md` u otros archivos del repositorio y nunca determinan qué se commitea. Se rechazan rutas absolutas, recorridos `..` y caracteres de control; el archivo `interacciones/<usuario-git>-<YYYY-MM-DD>.md` se agrega automáticamente.
 - `changes`: **solo** archivos de código modificados por este turno, con su SHA-256 actual. Ejemplo: `{"pedidos.wlk": "64_digitos_hexadecimales"}`. Para una eliminación autorizada, usar `null`. No incluir archivos con cambios previos ajenos; si se mezclaron en el mismo archivo, separarlos antes de ejecutar. El hash confirma el contenido declarado, no su autoría.
 - `decisions`: lista de decisiones efectivamente tomadas por el estudiante, con sus nombres. Lista vacía si no hubo. Puede conservarse el detalle del formato habitual: entidad, mensajes, métodos/parámetros, datos/relaciones y responsabilidades. No exigir decisiones adicionales solo para llenar el registro.
 - `code_written` y `code`: indicar si se escribió código e incluir el fragmento exacto correspondiente; si no se escribió, usar `false` y `""`.
@@ -50,7 +50,7 @@ Un comentario HTML con el identificador y la huella de la entrada permite reinte
 ## Condiciones de seguridad y errores
 
 - Ejecutar solo para interacciones estudiantiles, en cualquier rama. No verificar ni preguntar el nombre de la rama: cada estudiante trabaja en su propio repositorio y la configuración docente autoriza el commit. La entrada debe declarar `role: student`; no se autentican roles.
-- El nivel es siempre `A3`; no preguntarlo ni aceptar otro valor. El commit se hace sin pedir confirmación y nunca incluye push.
+- El nivel es siempre `A3`; no preguntarlo ni aceptar otro valor. El commit, pull y push se hacen sin pedir confirmación.
 - El índice debe estar vacío de cambios staged y el registro debe coincidir con HEAD (o no existir aún). No hacer stash, reset general ni borrar entradas para sortear un error.
 - Las rutas de código deben ser relativas, explícitas y corresponder a archivos regulares exactos, nunca a directorios o prefijos. No se admiten enlaces simbólicos, rutas ocultas, flags especiales del índice (tampoco en el registro), reemplazos archivo/directorio ni carpetas de instrucciones/herramientas. El script no modifica código.
 - No editar archivos ni ejecutar Git concurrentemente. El bloqueo en `.git/student-interaction.lock` evita dos ejecuciones simultáneas del script. Si queda tras una interrupción, verificar que no haya otra ejecución antes de retirarlo.

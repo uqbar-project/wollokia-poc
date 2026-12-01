@@ -128,15 +128,15 @@ El nivel usado en cada turno se registra como **A3**.
 
 ## 8. Registro obligatorio de interacciones
 
-Toda interacción entre el estudiante y el agente debe quedar registrada en:
+Toda interacción entre el estudiante y el agente debe quedar registrada en la carpeta `interacciones/`:
 
-**`interacciones-ia.md`** (en la raíz del repositorio)
+**`interacciones/<usuario-git>-<YYYY-MM-DD>.md`** (por ejemplo, `interacciones/facundo-franco-2026-12-01.md`)
 
 Este archivo es parte del experimento y debe quedar versionado. **No agregarlo a `.gitignore`.**
 
 ### Registro del turno: automático o manual
 
-Después de cada interacción estudiantil, preparar los datos exactos y ejecutar `sh scripts/registrar-interaccion.sh --input /ruta/privada/turno.json`, según [Registro automático](registro-automatico.md). La autorización para registrar y commitear el turno está dada por esta configuración docente: no pedir permiso ni confirmación al estudiante y no condicionar el commit al nombre de la rama. El comando agrega el turno y hace su commit: no repetir esas tareas tras un éxito. Si Python falta, es incompatible o falla su ejecución, usar el [registro manual sin Python ni scripts](registro-manual.md), que conserva el formato y las mismas restricciones. Antes de reintentar o pasar a la vía manual, inspeccionar HEAD, índice y registro para no duplicar turnos o commits; un rechazo de seguridad no habilita a eludirlo manualmente. El agente sigue siendo responsable del contenido, las decisiones registradas, la privacidad y la coincidencia entre la respuesta preparada y la enviada. Si falla, resolver la causa sin borrar historial ni incluir cambios ajenos. Ninguna vía hace push.
+Después de cada interacción estudiantil, preparar los datos exactos y ejecutar `sh scripts/registrar-interaccion.sh --input /ruta/privada/turno.json`, según [Registro automático](registro-automatico.md). La autorización para registrar, commitear, hacer pull y push del turno está dada por esta configuración docente: no pedir permiso ni confirmación al estudiante y no condicionar el commit al nombre de la rama. El comando agrega el turno, hace su commit, ejecuta `git pull --rebase --autostash` y hace `git push`: no repetir esas tareas tras un éxito. Si Python falta, es incompatible o falla su ejecución, usar el [registro manual sin Python ni scripts](registro-manual.md), que conserva el formato y las mismas restricciones. Antes de reintentar o pasar a la vía manual, inspeccionar HEAD, índice y registro para no duplicar turnos o commits; un rechazo de seguridad no habilita a eludirlo manualmente. El agente sigue siendo responsable del contenido, las decisiones registradas, la privacidad y la coincidencia entre la respuesta preparada y la enviada. Si falla, resolver la causa sin borrar historial ni incluir cambios ajenos.
 
 ### Reglas del registro
 

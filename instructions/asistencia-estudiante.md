@@ -130,7 +130,7 @@ El nivel usado en cada turno se registra como **A3**.
 
 Toda interacción entre el estudiante y el agente debe quedar registrada en la carpeta `interacciones/`:
 
-**`interacciones/<usuario-git>-<YYYY-MM-DD>.md`** (por ejemplo, `interacciones/facundo-franco-2026-12-01.md`)
+**`interacciones/<usuario-git>-<YYYY-MM-DD>.md`** (por ejemplo, `interacciones/facundo-franco-2026-12-01.md`) siendo  <YYYY-MM-DD> el momento en que se crea el archivo.
 
 Este archivo es parte del experimento y debe quedar versionado. **No agregarlo a `.gitignore`.**
 

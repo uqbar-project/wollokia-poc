@@ -109,3 +109,58 @@ class pedido {
 **Verificación:** no aplica (pedido rechazado por reglas de asistencia)
 
 ---
+
+<!-- student-interaction:sesion-2026-12-01-turno-4 sha256:1db5cccd79760b4eefcd768f340d63fb8027f36787eb6bda44f14cb3f8009e00 -->
+## Turno 004 — 2026-12-01T17:41:25-03:00
+
+**Nivel de ayuda:** A3
+
+**Archivos involucrados:** solucion.wlk, interacciones/facundo-franco-2026-12-01.md
+
+**Mensaje del estudiante:**
+
+> class item{ 
+> const cantidad
+> const producto
+> }
+> object producto{
+
+**Respuesta del agente:**
+
+> Agregué en [solucion.wlk](file:///c:/desarrollo/git/pdepia/solucion.wlk) lo que definiste:
+>
+> ```wollok
+> class item {
+> 	const cantidad
+> 	const producto
+> }
+>
+> object producto {
+> }
+> ```
+>
+> Quedó pendiente completar `producto`, definir `tieneStock()` en `item` y declarar `items` en `pedido`.
+>
+> Para seguir: ¿qué atributos o mensajes querés definir en `producto`?
+
+**Decisiones de diseño tomadas por el estudiante:**
+
+- Entidad: class item
+- Datos y relaciones: const cantidad, const producto en class item
+- Entidad: object producto
+
+**Código escrito:** sí
+
+```wollok
+class item {
+	const cantidad
+	const producto
+}
+
+object producto {
+}
+```
+
+**Verificación:** no ejecutada (código parcial pendiente de definiciones)
+
+---

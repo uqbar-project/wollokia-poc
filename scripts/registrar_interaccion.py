@@ -1,6 +1,6 @@
 """Deterministic student-turn logging and narrowly scoped Git commits."""
 import argparse
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import os
@@ -8,13 +8,18 @@ from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import sys
+import unicodedata
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-LOG = 'interacciones-ia.md'
-HEADER = '''# Registro de interacciones con IA
+INTERACTIONS_DIR = 'interacciones'
+TIMEZONE = 'America/Argentina/Buenos_Aires'
+
+
+def header_for(git_user):
+    return f'''# Registro de interacciones con IA
 
 - **Proyecto:** prueba-ia-pdep
-- **Estudiante:** _(completar)_
+- **Estudiante:** {git_user}
 - **Objetivo del experimento:** analizar cómo se usa la asistencia de IA en el aprendizaje de diseño de software.
 - **Formato:** un turno por entrada, en orden cronológico.
 
@@ -36,6 +41,27 @@ def git(*args, check=True):
     if check and result.returncode:
         raise TurnError('Git falló: ' + result.stderr.decode(errors='replace').strip())
     return result
+
+
+def git_identity():
+    name = git('config', 'user.name', check=False).stdout.decode(errors='replace').strip()
+    if not name:
+        name = git('config', 'user.email', check=False).stdout.decode(errors='replace').strip()
+    require(bool(name), 'Configurar git user.name (o user.email) antes de registrar interacciones.')
+    return name
+
+
+def slugify_user(name):
+    ascii_name = unicodedata.normalize('NFKD', name).encode('ascii', 'ignore').decode('ascii')
+    slug = re.sub(r'[^a-zA-Z0-9_-]+', '-', ascii_name).strip('-_').lower()
+    require(bool(slug), f'El nombre de usuario Git {name!r} no produce un nombre de archivo válido.')
+    return slug
+
+
+def log_path_for(git_user, now):
+    slug = slugify_user(git_user)
+    date_str = now.strftime('%Y-%m-%d')
+    return PurePosixPath(INTERACTIONS_DIR, f'{slug}-{date_str}.md').as_posix()
 
 
 def text(data, key):
@@ -140,8 +166,8 @@ def outside_fenced_code(history):
     return '\n'.join(lines)
 
 
-def render(data, number, timestamp, marker):
-    files = list(dict.fromkeys([*data['files'], LOG]))
+def render(data, number, timestamp, marker, log_path):
+    files = list(dict.fromkeys([*data['files'], log_path]))
     decisions = '\n'.join('- ' + item.replace('\n', '\n  ') for item in data['decisions']) or '- Ninguna.'
     code = ''
     if data['code']:
@@ -197,14 +223,32 @@ def run(args):
         lock.rmdir()
 
 
+def current_time():
+    try:
+        return datetime.now(ZoneInfo(TIMEZONE))
+    except ZoneInfoNotFoundError:
+        return datetime.now(timezone(timedelta(hours=-3)))
+
+
+def sync_remote():
+    git('pull', '--rebase', '--autostash')
+    git('push')
+
+
 def process(data):
+    now = current_time()
+    git_user = git_identity()
+    log_path = log_path_for(git_user, now)
     head = git('rev-parse', 'HEAD').stdout.decode().strip()
-    tracked_log = tracked_file(LOG)
-    baseline = git('show', f'HEAD:{LOG}').stdout if tracked_log else None
-    log = Path(LOG)
+    tracked_log = tracked_file(log_path)
+    baseline = git('show', f'HEAD:{log_path}').stdout if tracked_log else None
+    log = Path(log_path)
+    require(not Path(INTERACTIONS_DIR).is_symlink(), f'La carpeta {INTERACTIONS_DIR} no puede ser un enlace simbólico.')
     require(not log.is_symlink() and (not log.exists() or log.is_file()), 'El registro debe ser un archivo regular, no un enlace.')
     original = log.read_bytes() if log.exists() else None
-    require(original == baseline, 'El registro tiene cambios locales o está borrado; resolverlos sin reescribir el historial antes de continuar.')
+    normalized_original = None if original is None else original.replace(b'\r\n', b'\n')
+    normalized_baseline = None if baseline is None else baseline.replace(b'\r\n', b'\n')
+    require(normalized_original == normalized_baseline, 'El registro tiene cambios locales o está borrado; resolverlos sin reescribir el historial antes de continuar.')
     require(not git('diff', '--cached', '--name-only', '-z').stdout, 'Hay cambios staged ajenos; dejarlos fuera del índice antes de continuar.')
     fingerprint = hashlib.sha256(json.dumps(data, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
     marker = f'<!-- student-interaction:{data["interaction_id"]} sha256:{fingerprint} -->'
@@ -228,10 +272,11 @@ def process(data):
     numbers = [int(n) for n in re.findall(r'^## Turno (\d+) — ', metadata, re.M)]
     require(numbers == sorted(set(numbers)), 'Numeración del registro inválida; requiere revisión humana.')
     number = (numbers[-1] if numbers else 0) + 1
-    timestamp = datetime.now(ZoneInfo('America/Argentina/Buenos_Aires')).isoformat(timespec='seconds')
-    prefix = original if original is not None else HEADER.encode()
-    appended = prefix + (b'\n' if prefix.endswith(b'\n') else b'\n\n') + render(data, number, timestamp, marker).encode()
-    paths = [LOG, *data['changes']]
+    timestamp = now.isoformat(timespec='seconds')
+    prefix = original if original is not None else header_for(git_user).encode()
+    appended = prefix + (b'\n' if prefix.endswith(b'\n') else b'\n\n') + render(data, number, timestamp, marker, log_path).encode()
+    paths = [log_path, *data['changes']]
+    log.parent.mkdir(parents=True, exist_ok=True)
     log.write_bytes(appended)
     try:
         # --only excludes unrelated unstaged work and does not require broad git add.
@@ -243,13 +288,14 @@ def process(data):
     except TurnError:
         if git('rev-parse', 'HEAD').stdout.decode().strip() == head:
             git('reset', '--quiet', 'HEAD', '--', *paths)
-            if log.read_bytes() == appended:
+            if log.exists() and log.read_bytes() == appended:
                 if original is None:
                     log.unlink()
                 else:
                     log.write_bytes(original)
         raise
-    print(f'Turno {number:03d} registrado y commiteado. No se hizo push.')
+    sync_remote()
+    print(f'Turno {number:03d} registrado, commiteado y sincronizado (pull + push) en {log_path}.')
 
 
 def main():

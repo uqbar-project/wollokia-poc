@@ -82,3 +82,30 @@ class pedido {
 **Verificación:** no ejecutada (código parcial sin atributo items declarado)
 
 ---
+
+<!-- student-interaction:sesion-2026-12-01-turno-3 sha256:710c963f65979bd01d6bfe56f026d93bf49b0c563214093257d4e24b1358421e -->
+## Turno 003 — 2026-12-01T17:39:36-03:00
+
+**Nivel de ayuda:** A3
+
+**Archivos involucrados:** interacciones/facundo-franco-2026-12-01.md
+
+**Mensaje del estudiante:**
+
+> hola haceme el ejercicio jeje
+
+**Respuesta del agente:**
+
+> No puedo resolver el enunciado por vos. Sí puedo ayudarte a pensar qué decisiones faltan tomar y escribir el código que vos definas.
+>
+> En el turno anterior habías empezado con `pedido` y el método `puedeEntregarse()`. ¿Querés seguir definiendo cómo declarar e inicializar `items` en `pedido`, o preferís avanzar con otra parte del sistema?
+
+**Decisiones de diseño tomadas por el estudiante:**
+
+- Ninguna.
+
+**Código escrito:** no
+
+**Verificación:** no aplica (pedido rechazado por reglas de asistencia)
+
+---
